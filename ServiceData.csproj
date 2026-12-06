@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationIcon>application.ico</ApplicationIcon>
+    <AssemblyName>ServiceData</AssemblyName>
+    <RootNamespace>ServiceData</RootNamespace>
+    <Authors>@TrungKien</Authors>
+    <Company>0975287973</Company>
+    <Product>@TrungKien</Product>
+    <Version>2.0.0</Version>
+    <Copyright>@TrungKien</Copyright>
+    <PackageProjectUrl>https://github.com/BichKhueK02</PackageProjectUrl>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="application.ico" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Krypton.Toolkit" Version="105.26.4.110" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.8" />
+  </ItemGroup>
+</Project>
