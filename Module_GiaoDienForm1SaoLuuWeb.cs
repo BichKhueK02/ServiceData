@@ -543,12 +543,15 @@ namespace ServiceData
         {
             private string _tieuDe = "";
             private Color _mauNen = Color.White;
+            [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Visible)]
             public int BanKinh { get; set; } = 14;
+            [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Visible)]
             public string TieuDe
             {
                 get => _tieuDe;
                 set { _tieuDe = value ?? ""; Invalidate(); }
             }
+            [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Visible)]
             public Color MauNen
             {
                 get => _mauNen;
