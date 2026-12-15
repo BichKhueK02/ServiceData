@@ -8,18 +8,41 @@
     <ApplicationIcon>application.ico</ApplicationIcon>
     <AssemblyName>ServiceData</AssemblyName>
     <RootNamespace>ServiceData</RootNamespace>
-    <Authors>@TrungKien</Authors>
-    <Company>0975287973</Company>
-    <Product>@TrungKien</Product>
+    <!-- THÔNG TIN PHÁT HÀNH (tab Details của exe), cùng kiểu phần mềm thi đua / trình gỡ: tên nhà phát triển ở Company/Authors,
+         số liên hệ chỉ nằm trong Description (exe chỉ có số điện thoại thay cho tên bị phần mềm diệt virus chấm điểm tin cậy thấp). -->
     <Version>2.0.0</Version>
-    <Copyright>@TrungKien</Copyright>
-    <PackageProjectUrl>https://github.com/BichKhueK02</PackageProjectUrl>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <AssemblyTitle>Sao luu khoi phuc Phan mem thi dua 2026</AssemblyTitle>
+    <Title>ServiceData</Title>
+    <Product>PhanMemThiDua2026</Product>
+    <Company>TrungKien</Company>
+    <Authors>TrungKien</Authors>
+    <Copyright>Copyright © 2026 TrungKien</Copyright>
+    <Description>Dịch vụ sao lưu / khôi phục dữ liệu của phần mềm quản lý, phân loại thi đua - khen thưởng 2026. Chỉ chạy khi được gọi từ phần mềm. Nhà phát triển: TrungKien - Liên hệ: 0975 2879 73</Description>
+    <PackageProjectUrl>https://github.com/BichKhueK02/PhanMemThiDua2026</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
     <Content Include="application.ico" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Krypton.Toolkit" Version="105.26.4.110" />
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
   </ItemGroup>
+  <!-- Mã băm SHA-256 của e_sqlite3.dll (win-x64) ghi vào exe: Module_NhatKy chỉ nạp bản dự phòng khớp mã băm này (giống phần mềm chính) -->
+  <Target Name="GhiMaBamSqlite" BeforeTargets="GetAssemblyAttributes" DependsOnTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <_TepSqliteGoc Include="@(RuntimeTargetsCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'e_sqlite3.dll' And '%(RuntimeIdentifier)' == 'win-x64'" />
+      <_TepSqliteGoc Include="@(NativeCopyLocalItems)" Condition="'%(Filename)%(Extension)' == 'e_sqlite3.dll'" />
+    </ItemGroup>
+    <GetFileHash Files="@(_TepSqliteGoc)" Algorithm="SHA256" HashEncoding="hex" Condition="'@(_TepSqliteGoc)' != ''">
+      <Output TaskParameter="Items" ItemName="_TepSqliteDaBam" />
+    </GetFileHash>
+    <PropertyGroup>
+      <MaBamSqlite>%(_TepSqliteDaBam.FileHash)</MaBamSqlite>
+    </PropertyGroup>
+    <Error Condition="'$(MaBamSqlite)' == ''" Text="Không tìm thấy e_sqlite3.dll (win-x64) trong gói NuGet để ghi mã băm." />
+    <ItemGroup>
+      <AssemblyMetadata Include="MaBamSqlite" Value="$(MaBamSqlite)" />
+    </ItemGroup>
+  </Target>
 </Project>

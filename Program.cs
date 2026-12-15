@@ -7,6 +7,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
+// DllImport tới DLL không phải KnownDLL (uxtheme, dwmapi, rstrtmgr, mssign32...) chỉ tìm trong System32, không tìm cạnh exe
+// (chống đặt DLL giả cạnh exe / trong thư mục tạm). Giống phần mềm thi đua.
+[assembly: System.Runtime.InteropServices.DefaultDllImportSearchPaths(System.Runtime.InteropServices.DllImportSearchPath.System32)]
 namespace ServiceData
 {
     /// <summary>Chế độ làm việc do phần mềm mẹ chọn bằng tham số dòng lệnh.</summary>
@@ -24,6 +27,8 @@ namespace ServiceData
         [STAThread]
         static void Main(string[] args)
         {
+            // Bộ nạp e_sqlite3.dll dự phòng (khớp mã băm) phải đăng ký trước mọi lần dùng SQLite
+            Module_NhatKy.DangKyNapSqliteDuPhong();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             // BƯỚC 0: phần mềm mẹ gọi dịch vụ nào thì giao diện dịch vụ đó hiện lên
@@ -95,6 +100,10 @@ namespace ServiceData
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"[{(cheDo == CheDoDichVu.SaoLuu ? "BACKUP" : "RESTORE")}_APP_CRASH] {ex.Message}");
+                    // Bản phát hành: phần mềm chính đã tự đóng khi mở dịch vụ => phải báo, không lặng lẽ biến mất
+                    MessageBox.Show($"Chức năng {tenChucNang} gặp lỗi và phải đóng:\n\n{ex.Message}\n\n" +
+                        "Hãy mở lại phần mềm chính PhanMemThiDua2026 và thử lại.",
+                        "Lỗi hệ thống", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             finally

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -461,14 +461,29 @@ namespace ServiceData
             string baseDir = AppContext.BaseDirectory;
             string backupRoot = Path.Combine(baseDir, @"Database Backup\CongCuQuanLyCSDL\CoreDatabaseRepository");
             string dbRoot = Module_KennelServiceCrypto.DuongdanGPSThuMucDatabase;
+            // 15/12/2026: kho lõi dùng tên thật có đuôi (BanGoc_*). Phần mềm chính tự đổi tên cũ data1-5 ở lần mở đầu tiên;
+            // máy chưa mở bản mới thì vẫn còn tên cũ => đọc tên mới trước, không có thì đọc tên cũ.
+            var tenCu = new Dictionary<string, string>
+            {
+                { "BanGoc_CSDL1.db", "data1" },
+                { "BanGoc_CSDL2.db", "data2" },
+                { "BanGoc_CSDL3.db", "data3" },
+                { "BanGoc_CSDL4.db", "data4" },
+                { "BanGoc_CSDLEx.xlsx", "data5" }
+            };
             var fileMap = new Dictionary<string, string>
             {
-                { "data1", "csdl1.db" },
-                { "data2", "csdl2.db" },
-                { "data3", "csdl3.db" },
-                { "data4", "csdl4.db" },
-                { "data5", "csdlex.xlsx" }
+                { "BanGoc_CSDL1.db", "csdl1.db" },
+                { "BanGoc_CSDL2.db", "csdl2.db" },
+                { "BanGoc_CSDL3.db", "csdl3.db" },
+                { "BanGoc_CSDL4.db", "csdl4.db" },
+                { "BanGoc_CSDLEx.xlsx", "csdlex.xlsx" }
             };
+            string TepNguon(string tenMoi)
+            {
+                string p = Path.Combine(backupRoot, tenMoi);
+                return File.Exists(p) ? p : Path.Combine(backupRoot, tenCu[tenMoi]);
+            }
             if (btnTarget != null) btnTarget.Enabled = false;
             HienTienTrinh(5);
             try
@@ -483,7 +498,7 @@ namespace ServiceData
                 List<string> missingSourceFiles = new List<string>();
                 foreach (var pair in fileMap)
                 {
-                    string sourceFile = Path.Combine(backupRoot, pair.Key);
+                    string sourceFile = TepNguon(pair.Key);
                     if (!File.Exists(sourceFile) || new FileInfo(sourceFile).Length <= 0)
                     {
                         missingSourceFiles.Add(pair.Key);
@@ -519,7 +534,7 @@ namespace ServiceData
                         foreach (var pair in fileMap)
                         {
                             string tam = Path.Combine(tempGoc, pair.Value);
-                            File.Copy(Path.Combine(backupRoot, pair.Key), tam, true);
+                            File.Copy(TepNguon(pair.Key), tam, true);
                             File.SetAttributes(tam, FileAttributes.Normal);
                         }
                     });

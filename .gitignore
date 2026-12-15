@@ -2,3 +2,7 @@
 bin/
 obj/
 *.user
+
+# Ban sao git cu long ben trong (khong thuoc du an)
+ServiceData/
+

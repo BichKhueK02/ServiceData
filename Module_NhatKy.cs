@@ -20,6 +20,55 @@ namespace ServiceData
         /// <summary>true khi phiên này đã ghi (hoặc đã thử ghi) ít nhất 1 dòng.</summary>
         internal static bool DaGhi { get; private set; }
         private static string DuongDanCSDL3 => Path.Combine(AppContext.BaseDirectory, "Database", "csdl3.db");
+        // ===== e_sqlite3.dll dự phòng (15/12/2026, giống phần mềm chính Module_KhoiTaoCSDL.DangKyNapThuVienDuPhong) =====
+        // Bản chính dùng chung với phần mềm chính (cạnh exe). Thiếu/hỏng thì nạp THẲNG bản dự phòng trong kho lõi của phần mềm
+        // chính (không chép, không đổi tên), chỉ khi khớp mã băm SHA-256 ghi vào exe lúc build (AssemblyMetadata "MaBamSqlite").
+        [ThreadStatic] private static bool _dangNapSqlite;
+        /// <summary>Gọi đầu Program.Main, trước mọi lần dùng SQLite.</summary>
+        internal static void DangKyNapSqliteDuPhong()
+        {
+            try
+            {
+                System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(
+                    typeof(SQLitePCL.SQLite3Provider_e_sqlite3).Assembly, NapSqlite);
+            }
+            catch (Exception ex) { Debug.WriteLine("[NhatKy] Đăng ký bộ nạp SQLite: " + ex.Message); }
+        }
+        private static IntPtr NapSqlite(string ten, System.Reflection.Assembly asm, System.Runtime.InteropServices.DllImportSearchPath? duongTim)
+        {
+            if (_dangNapSqlite || !ten.StartsWith("e_sqlite3", StringComparison.OrdinalIgnoreCase)) return IntPtr.Zero;
+            _dangNapSqlite = true;
+            try
+            {
+                if (System.Runtime.InteropServices.NativeLibrary.TryLoad(ten, asm, duongTim, out IntPtr h)) return h;
+                string maBam = "";
+                foreach (var a in typeof(Module_NhatKy).Assembly.GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false))
+                    if (a is System.Reflection.AssemblyMetadataAttribute m && m.Key == "MaBamSqlite") maBam = m.Value ?? "";
+                if (maBam.Length == 0) return IntPtr.Zero;
+                string goc = AppContext.BaseDirectory;
+                foreach (string p in new[]
+                {
+                    Path.Combine(goc, "Database", "CongCuQuanLyCSDL", "CoreDatabaseRepository", "e_sqlite3.dll"),
+                    Path.Combine(goc, "Database Backup", "CongCuQuanLyCSDL", "CoreDatabaseRepository", "e_sqlite3.dll")
+                })
+                {
+                    try
+                    {
+                        if (!File.Exists(p)) continue;
+                        string bam;
+                        using (var fs = new FileStream(p, FileMode.Open, FileAccess.Read, FileShare.Read))
+                            bam = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(fs));
+                        if (string.Equals(bam, maBam, StringComparison.OrdinalIgnoreCase) &&
+                            System.Runtime.InteropServices.NativeLibrary.TryLoad(p, out h))
+                            return h;
+                    }
+                    catch (Exception ex) { Debug.WriteLine("[NhatKy] Bản dự phòng SQLite: " + ex.Message); }
+                }
+            }
+            catch (Exception ex) { Debug.WriteLine("[NhatKy] Nạp SQLite: " + ex.Message); }
+            finally { _dangNapSqlite = false; }
+            return IntPtr.Zero;
+        }
         private static SqliteConnection MoKetNoi()
         {
             var cn = new SqliteConnection(new SqliteConnectionStringBuilder
